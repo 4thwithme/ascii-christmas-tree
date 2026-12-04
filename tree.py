@@ -238,7 +238,7 @@ class Layout:
         limit_top, limit_bottom = round(rows * safe[0]), rows - round(rows * safe[1])
         self.title_mask, top = None, max(1, limit_top, round(rows * 0.04))
         if title and rows >= 36:
-            self.title_mask = text_mask(title, cols, max(4, rows // 12))
+            self.title_mask = title_mask(title, cols, max(4, rows // 12))
         self.title_top = top
         below = top + (len(self.title_mask) + 2 if self.title_mask is not None else 0)
         self.footer, self.brand = footer, None
@@ -366,25 +366,41 @@ def pixel_mask(text, bold=True):
     return np.concatenate(cols, 1)
 
 
-def text_mask(text, cols, max_rows, frac=0.9, weight=900):
-    """Big text as a coverage mask, one value per character cell (cells are twice as tall as wide)."""
-    from PIL import Image, ImageDraw
+def fit_size(texts, cols, max_rows, frac=0.9, weight=900):
+    """One font size for every line: each fits `frac` of the width and `max_rows` rows."""
     target = int(cols * frac) * 4
     f = load_font(SANS, 200, weight)
-    b = f.getbbox(text)
-    size = int(200 * target / (b[2] - b[0]))
+    size = min(int(200 * target / (f.getbbox(t)[2] - f.getbbox(t)[0])) for t in texts)
+    f = load_font(SANS, size, weight)
+    rows = max(round((f.getbbox(t)[3] - f.getbbox(t)[1]) / 8) for t in texts)
+    return int(size * max_rows / rows) if rows > max_rows else size
+
+
+def text_mask(text, cols, size, weight=900):
+    """Big text as a coverage mask, one value per character cell (cells are twice as tall as wide)."""
+    from PIL import Image, ImageDraw
     f = load_font(SANS, size, weight)
     b = f.getbbox(text)
     rows = max(1, round((b[3] - b[1]) / 8))
-    if rows > max_rows:
-        size = int(size * max_rows / rows)
-        f = load_font(SANS, size, weight)
-        b = f.getbbox(text)
-        rows = max(1, round((b[3] - b[1]) / 8))
     img = Image.new('L', (cols * 4, rows * 8 + 8), 0)
     ImageDraw.Draw(img).text(((cols * 4 - (b[2] - b[0])) / 2 - b[0], (rows * 8 + 8 - (b[3] - b[1])) / 2 - b[1]),
                              text, font=f, fill=255)
     return np.asarray(img.resize((cols, rows + 1), Image.BOX), float) / 255
+
+
+def title_mask(text, cols, max_rows):
+    """The title on one line, or on two lines with one letter size when one line would make the
+    letters too small to read (a long title such as MERRY CHRISTMAS)."""
+    size = fit_size([text], cols, max_rows)
+    one = text_mask(text, cols, size)
+    words = text.split()
+    if len(one) - 1 >= 0.7 * max_rows or len(words) < 2:
+        return one
+    k = min(range(1, len(words)), key=lambda i: max(len(' '.join(words[:i])), len(' '.join(words[i:]))))
+    lines = [' '.join(words[:k]), ' '.join(words[k:])]
+    size = fit_size(lines, cols, max_rows)
+    first, second = (text_mask(line, cols, size) for line in lines)
+    return np.concatenate([first, np.zeros((1, cols)), second])  # one empty row between
 
 
 def render(sc, lay, t):
@@ -765,7 +781,7 @@ def main():
     ap.add_argument('--fps', type=int, default=30)
     ap.add_argument('--size', default='1080x1920')
     ap.add_argument('--cols', type=int, default=120, help='character columns in the video')
-    ap.add_argument('--title', default='MERRY 2026', help='big text above the tree; empty for none')
+    ap.add_argument('--title', default='MERRY CHRISTMAS', help='big text above the tree, on two lines when long; empty for none')
     ap.add_argument('--footer', default='', help='name under the tree in the pixel font (a-z, 0-9, . , - _ / : ! ? @ # + \')')
     ap.add_argument('--logo', action='store_true', help='draw the ShowOffer mark under the tree, beside the footer')
     ap.add_argument('--audio', help='music for the video')

@@ -48,29 +48,30 @@ videos and PNG frames. Read this file before you change it.
    5. It picks each character from the group's ramp (`RAMPS`, `GAIN`).
    6. It keeps the nearest point per cell (the depth buffer, `np.lexsort`).
    7. It draws the far snow, the star and rays, the near snow, the title, and then the logo and footer.
+
 4. `ansi()` turns the arrays into one terminal frame. `Canvas.compose()` turns them into an RGB image: it
    draws a glyph atlas of the mono font, then adds a bloom made from `emit`.
 
 ## Where to change things
 
-| You want to change                     | Change this                                                                    |
-| -------------------------------------- | ------------------------------------------------------------------------------ |
-| When each part appears                 | `T_TREE` … `T_BRAND` at the top. Keep the order, or the parts overlap.         |
-| Tree shape (height, width, tiers)      | `TREE_H`, `envelope()`, the tier loop in `Scene.__init__`                      |
-| Needle colours, snow on the tips       | the `col = ...` lines and the `snow` mask in the tier loop                     |
-| Light colours, how many, the chase     | `BULB_COLORS`, `nb`, `bulb_light()`                                            |
-| Bauble colours, count, size            | `BAUBLE_COLORS`, `len(centres) == 24`, `rad = ...`                             |
-| Gifts                                  | `GIFTS` (paper and ribbon colours), the box sizes, the radius `0.55`           |
-| Characters used                        | `RAMPS` (dark to bright, one string per group), `GAIN` (raise it if a group looks too dark) |
-| Light direction, camera                | `LIGHT`, `TILT`, `DIST`, the angle `a` in `render()`                           |
-| Star and rays                          | `star()`                                                                       |
-| Title text, look, shine                | `--title`, `title()`, `text_mask()`                                            |
-| Logo (the ShowOffer ring)              | `brand()`: the ring uses the favicon's angles (ink 12°–258°, accent 282°–348°, clockwise from 3 o'clock) |
-| Footer colours                         | `GRADIENT`, `INK`, `ACCENT`                                                    |
-| Footer letters                         | `PIXEL_FONT`: 5 × 7 bitmaps, `#` = filled. Add a key to add a character.      |
-| Snow amount and speed                  | `ns = 340` in `Scene.__init__`, `lay_snow()`                                   |
-| Video size, character size, glow      | `--size`, `--cols`, `Canvas` (`GaussianBlur(14)`, the bloom factor `1.6`)      |
-| Background                             | `self.bg` in `Canvas.__init__` (video only; the terminal keeps its own)        |
+| You want to change                 | Change this                                                                                                                  |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| When each part appears             | `T_TREE` … `T_BRAND` at the top. Keep the order, or the parts overlap.                                                       |
+| Tree shape (height, width, tiers)  | `TREE_H`, `envelope()`, the tier loop in `Scene.__init__`                                                                    |
+| Needle colours, snow on the tips   | the `col = ...` lines and the `snow` mask in the tier loop                                                                   |
+| Light colours, how many, the chase | `BULB_COLORS`, `nb`, `bulb_light()`                                                                                          |
+| Bauble colours, count, size        | `BAUBLE_COLORS`, `len(centres) == 24`, `rad = ...`                                                                           |
+| Gifts                              | `GIFTS` (paper and ribbon colours), the box sizes, the radius `0.55`                                                         |
+| Characters used                    | `RAMPS` (dark to bright, one string per group), `GAIN` (raise it if a group looks too dark)                                  |
+| Light direction, camera            | `LIGHT`, `TILT`, `DIST`, the angle `a` in `render()`                                                                         |
+| Star and rays                      | `star()`                                                                                                                     |
+| Title text, look, shine            | `--title`, `title()`, `title_mask()` (two lines when one line would make the letters too small), `fit_size()`, `text_mask()` |
+| Logo (the ShowOffer ring)          | `brand()`: the ring uses the favicon's angles (ink 12°–258°, accent 282°–348°, clockwise from 3 o'clock)                     |
+| Footer colours                     | `GRADIENT`, `INK`, `ACCENT`                                                                                                  |
+| Footer letters                     | `PIXEL_FONT`: 5 × 7 bitmaps, `#` = filled. Add a key to add a character.                                                     |
+| Snow amount and speed              | `ns = 340` in `Scene.__init__`, `lay_snow()`                                                                                 |
+| Video size, character size, glow   | `--size`, `--cols`, `Canvas` (`GaussianBlur(14)`, the bloom factor `1.6`)                                                    |
+| Background                         | `self.bg` in `Canvas.__init__` (video only; the terminal keeps its own)                                                      |
 
 ## Recipes
 
@@ -110,7 +111,7 @@ ffmpeg -v error -y -i /tmp/t.mp4 -vf "fps=1,scale=216:-1,tile=8x2" -frames:v 1 /
 To test the terminal path without a terminal, print one frame with the colour codes removed:
 
 ```bash
-python -c "import re, tree; sc = tree.Scene(); lay = tree.Layout(120, 45, 0.5, 'MERRY 2026', 'showoffer.tech', logo=True); c, col, _ = tree.render(sc, lay, 14.0); print(re.sub(r'\x1b\[[0-9;]*[mH]', '', tree.ansi(c, col, lay.C, lay.R)))"
+python -c "import re, tree; sc = tree.Scene(); lay = tree.Layout(120, 45, 0.5, 'MERRY CHRISTMAS', 'showoffer.tech', logo=True); c, col, _ = tree.render(sc, lay, 14.0); print(re.sub(r'\x1b\[[0-9;]*[mH]', '', tree.ansi(c, col, lay.C, lay.R)))"
 ```
 
 Look for these problems:

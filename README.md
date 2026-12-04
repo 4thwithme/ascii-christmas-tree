@@ -5,7 +5,7 @@ vertical video for Reels, TikTok and Shorts. One Python file, with NumPy and Pil
 
 <table>
   <tr>
-    <td align="center"><img src="media/tree.gif" width="300" alt="ASCII Christmas tree building itself, MERRY 2026 title"></td>
+    <td align="center"><img src="media/tree.gif" width="300" alt="ASCII Christmas tree building itself, MERRY CHRISTMAS title"></td>
     <td align="center"><img src="media/tree-showoffer.gif" width="300" alt="The same tree with the ShowOffer mark and showoffer.tech under it"></td>
   </tr>
   <tr>
@@ -22,17 +22,17 @@ the nearest point per character cell. The brightness of a point picks its charac
 
 It builds itself in this order:
 
-| Time   | What appears                                                                   |
-| ------ | ------------------------------------------------------------------------------ |
-| 0.2 s  | the tree grows tier by tier from the bottom, with a bright growth front        |
-| 1.9 s  | a snowy floor spreads out                                                      |
-| 2.6 s  | a gold tinsel spiral that sparkles                                             |
-| 3.4 s  | a string of lights that chase up the tree and colour the needles near them     |
-| 4.8 s  | shiny baubles pop in, one at a time                                            |
-| 7.4 s  | gifts with ribbons and bows drop in and bounce                                 |
-| 8.9 s  | the star lands with a flash and turning rays                                   |
-| 9.8 s  | a big title (`MERRY 2026`) with a moving shine                                 |
-| 11.4 s | optional: a logo that draws itself and a name in a pixel font, under the tree  |
+| Time   | What appears                                                                  |
+| ------ | ----------------------------------------------------------------------------- |
+| 0.2 s  | the tree grows tier by tier from the bottom, with a bright growth front       |
+| 1.9 s  | a snowy floor spreads out                                                     |
+| 2.6 s  | a gold tinsel spiral that sparkles                                            |
+| 3.4 s  | a string of lights that chase up the tree and colour the needles near them    |
+| 4.8 s  | shiny baubles pop in, one at a time                                           |
+| 7.4 s  | gifts with ribbons and bows drop in and bounce                                |
+| 8.9 s  | the star lands with a flash and turning rays                                  |
+| 9.8 s  | a big title (`MERRY CHRISTMAS`) with a moving shine                           |
+| 11.4 s | optional: a logo that draws itself and a name in a pixel font, under the tree |
 
 Snow falls all the time, in two layers: some flakes behind the tree, some in front. The video adds a soft glow
 around the lights, the star and the text.
@@ -89,19 +89,19 @@ python tree.py --still 14 frame.png
 
 ## Options
 
-| Option                     | Default      | What it does                                                               |
-| -------------------------- | ------------ | -------------------------------------------------------------------------- |
-| `--record OUT.mp4`         |              | render a video, not the terminal animation                                 |
-| `--still SECONDS OUT.png`  |              | render the frame at this time                                              |
-| `--seconds N`              | `16`         | length of the video                                                        |
-| `--fps N`                  | `30`         | frames per second of the video                                             |
-| `--size WxH`               | `1080x1920`  | video size; `1920x1080` gives landscape                                    |
-| `--cols N`                 | `120`        | character columns in the video: more columns give more detail and smaller characters |
-| `--title TEXT`             | `MERRY 2026` | big text above the tree; `""` for none                                     |
-| `--footer TEXT`            | none         | name under the tree in a pixel font (`a-z 0-9 . , - _ / : ! ? @ # + '`)    |
-| `--logo`                   | off          | draw the ShowOffer mark under the tree, beside the footer                  |
-| `--audio FILE`             | none         | music for the video                                                        |
-| `--seed N`                 | `7`          | another tree: needles, baubles and gifts in other places                   |
+| Option                    | Default           | What it does                                                                         |
+| ------------------------- | ----------------- | ------------------------------------------------------------------------------------ |
+| `--record OUT.mp4`        |                   | render a video, not the terminal animation                                           |
+| `--still SECONDS OUT.png` |                   | render the frame at this time                                                        |
+| `--seconds N`             | `16`              | length of the video                                                                  |
+| `--fps N`                 | `30`              | frames per second of the video                                                       |
+| `--size WxH`              | `1080x1920`       | video size; `1920x1080` gives landscape                                              |
+| `--cols N`                | `120`             | character columns in the video: more columns give more detail and smaller characters |
+| `--title TEXT`            | `MERRY CHRISTMAS` | big text above the tree; a long title goes on two lines; `""` for none               |
+| `--footer TEXT`           | none              | name under the tree in a pixel font (`a-z 0-9 . , - _ / : ! ? @ # + '`)              |
+| `--logo`                  | off               | draw the ShowOffer mark under the tree, beside the footer                            |
+| `--audio FILE`            | none              | music for the video                                                                  |
+| `--seed N`                | `7`               | another tree: needles, baubles and gifts in other places                             |
 
 The tree has the same size with or without `--logo` and `--footer`. The logo and the name go two rows under
 the floor. In a vertical video, the tree and the title stay inside the safe area. The top 10% and the bottom
