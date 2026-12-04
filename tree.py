@@ -696,7 +696,7 @@ def play(args, sc):
                 size = (ts.columns, ts.lines)
                 lay = Layout(ts.columns, ts.lines - 1, 0.5, args.title, args.footer, logo=args.logo)
                 sys.stdout.write('\x1b[2J')
-            t = (time.time() - start) % LOOP
+            t = ((time.time() - start) * args.speed) % LOOP
             chars, color, _ = render(sc, lay, t)
             sys.stdout.write(ansi(chars, color, lay.C, lay.R) + '\x1b[0m')
             sys.stdout.flush()
@@ -765,7 +765,7 @@ def record(args, sc):
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     n = int(args.seconds * args.fps)
     for i in range(n):
-        p.stdin.write(cv.compose(*render(sc, lay, i / args.fps)).tobytes())
+        p.stdin.write(cv.compose(*render(sc, lay, i / args.fps * args.speed)).tobytes())
         if i % args.fps == 0:
             print(f'\r{i / args.fps:5.1f} s / {args.seconds} s', end='', file=sys.stderr)
     p.stdin.close()
@@ -779,6 +779,8 @@ def main():
     ap.add_argument('--still', nargs=2, metavar=('SECONDS', 'OUT_PNG'), help='render one frame')
     ap.add_argument('--seconds', type=float, default=16.0)
     ap.add_argument('--fps', type=int, default=30)
+    ap.add_argument('--speed', type=float, default=1.0,
+                    help='play everything faster (1.33 builds the tree in 9.5 s, for a 12 s video)')
     ap.add_argument('--size', default='1080x1920')
     ap.add_argument('--cols', type=int, default=120, help='character columns in the video')
     ap.add_argument('--title', default='MERRY CHRISTMAS', help='big text above the tree, on two lines when long; empty for none')

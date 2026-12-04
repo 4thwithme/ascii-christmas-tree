@@ -75,6 +75,12 @@ The version with the ShowOffer logo and name:
 python tree.py --record tree-showoffer.mp4 --logo --footer showoffer.tech
 ```
 
+A 12 s video, everything 1.33 times faster:
+
+```bash
+python tree.py --record tree-12s.mp4 --seconds 12 --speed 1.333
+```
+
 Your own text and music:
 
 ```bash
@@ -95,6 +101,7 @@ python tree.py --still 14 frame.png
 | `--still SECONDS OUT.png` |                   | render the frame at this time                                                        |
 | `--seconds N`             | `16`              | length of the video                                                                  |
 | `--fps N`                 | `30`              | frames per second of the video                                                       |
+| `--speed X`               | `1`               | play everything faster; `--seconds 12 --speed 1.333` gives a 12 s video              |
 | `--size WxH`              | `1080x1920`       | video size; `1920x1080` gives landscape                                              |
 | `--cols N`                | `120`             | character columns in the video: more columns give more detail and smaller characters |
 | `--title TEXT`            | `MERRY CHRISTMAS` | big text above the tree; a long title goes on two lines; `""` for none               |
