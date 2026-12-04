@@ -27,9 +27,14 @@ videos and PNG frames. Read this file before you change it.
    - `shiny`: specular strength.
    - `ph`: a random phase, for twinkle and chase.
 2. `Layout` sizes everything for a grid of `C` × `R` cells, with `asp` = cell width / cell height
-   (0.5 in a terminal). It places the title at the top and the logo and footer at the bottom. The tree fills
-   the space between them: `S` is its scale in cells, and `cx`, `cy` are where its pivot goes on the screen.
-   `safe` keeps the title and footer out of the top and bottom bands of a vertical video.
+   (0.5 in a terminal).
+   - It places the title at the top.
+   - It fits the tree between the title and the safe bottom (`fit()`): `S` is the tree's scale in cells,
+     and `cx`, `cy` are where its pivot goes on the screen.
+   - The tree has the same size with or without `--logo` and `--footer`. The logo and name go two rows under
+     the floor, so in a vertical video they are just inside the bottom band.
+   - Only if they do not fit there (a small terminal) does the tree get smaller.
+   - `safe` keeps the title and the tree out of the top and bottom bands of a vertical video.
 3. `render(scene, layout, t)` returns three flat arrays of `R*C` cells:
    - `chars`: the character, as `ord(c) - 32`. 0 is an empty cell.
    - `color`: RGB 0..1.
@@ -111,7 +116,9 @@ python -c "import re, tree; sc = tree.Scene(); lay = tree.Layout(120, 45, 0.5, '
 Look for these problems:
 
 - Text cut off at the edges.
-- The footer or title in the top 10% or bottom 22% of a vertical video.
+- The title or the tree in the top 10% or bottom 22% of a vertical video. The logo and name are meant to
+  sit just under the tree.
+- A different tree size with and without `--logo --footer`: compare the two `--still` frames.
 - A side of the tree that is too dark: raise `GAIN`, or move `LIGHT` to the front.
 - A group that disappears: check its `t0` and its ramp.
 - `NaN` warnings from NumPy.

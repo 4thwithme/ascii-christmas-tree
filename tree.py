@@ -243,7 +243,19 @@ class Layout:
         below = top + (len(self.title_mask) + 2 if self.title_mask is not None else 0)
         self.footer, self.brand = footer, None
         self.footer_row = min(limit_bottom - 1, rows - max(2, round(rows * 0.05)))
-        bottom = self.footer_row - 2 if footer else limit_bottom - 1
+        # The tree reaches UP world units above its pivot (star and rays) and DOWN below it (the
+        # near edge of the floor, seen from above), both with some perspective.
+        up, down = 0.82, 0.9
+
+        def fit(bottom):
+            h = bottom - below
+            S = min(cols / 1.5, h / ((up + down) * asp))
+            return S, below + up * S * asp + (h - (up + down) * S * asp) / 2
+
+        # The tree is as large as without a footer; the footer goes under it.
+        self.S, self.cy = fit(limit_bottom - 1)
+        self.cx = cols / 2
+        brand = None
         if (footer or logo) and rows >= 36:
             # The mark (an open ring with an accent quarter) beside the name in a 5 x 7 pixel
             # font, one character per pixel. Either can be left out.
@@ -254,21 +266,20 @@ class Layout:
             ring = h / 2 + 0.3                     # outer radius, in rows
             ring_w = 2 * ring / asp if logo else 0
             gap = max(2, round(ring_w * 0.25)) if logo and footer else 0
+            if ring_w + gap + mask.shape[1] <= cols:  # else: the plain footer line
+                brand = (mask, h, ring, ring_w, gap)
+        if brand is not None:
+            mask, h, ring, ring_w, gap = brand
+            top = math.ceil(self.cy + down * self.S * asp) + 2   # two rows under the floor
+            if top + h > rows - 1:
+                # No room under the full-size tree (a small terminal): make the tree smaller.
+                top = rows - max(1, round(rows * 0.03)) - h
+                self.S, self.cy = fit(top - 3)
             left = (cols - (ring_w + gap + mask.shape[1])) / 2
-            top = min(limit_bottom, rows - max(1, round(rows * 0.03))) - h
             self.brand = dict(mask=mask, top=top, text_left=round(left + ring_w + gap),
                               ring=(left + ring_w / 2, top + (h - 1) / 2, ring) if logo else None)
-            if ring_w + gap + mask.shape[1] > cols:  # too narrow: the plain footer line instead
-                self.brand = None
-            else:
-                bottom = top - 3
-        # The tree reaches UP world units above its pivot (star and rays) and DOWN below it (the
-        # near edge of the floor, seen from above), both with some perspective.
-        up, down = 0.82, 0.9
-        h = bottom - below
-        self.S = min(cols / 1.5, h / ((up + down) * asp))
-        self.cx = cols / 2
-        self.cy = below + up * self.S * asp + (h - (up + down) * self.S * asp) / 2
+        elif footer:
+            self.S, self.cy = fit(self.footer_row - 2)
 
 
 def load_font(paths, size, weight):

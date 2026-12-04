@@ -103,9 +103,11 @@ python tree.py --still 14 frame.png
 | `--audio FILE`             | none         | music for the video                                                        |
 | `--seed N`                 | `7`          | another tree: needles, baubles and gifts in other places                   |
 
-In a vertical video, the title and the footer stay inside the safe area: the top 10% and bottom 22%, where
-TikTok, Reels and Shorts show their own buttons, stay free. A long footer changes to a thinner font. If it
-still does not fit, the script writes it as one plain line.
+The tree has the same size with or without `--logo` and `--footer`. The logo and the name go two rows under
+the floor. In a vertical video, the tree and the title stay inside the safe area. The top 10% and the bottom
+22%, where TikTok, Reels and Shorts show their own buttons, stay free of them. The name sits just inside the
+bottom band. A long footer changes to a thinner font. If it still does not fit, the script writes it as one
+plain line. In a small terminal the tree gets smaller, so that the name fits under it.
 
 ## Change it with an AI assistant
 
