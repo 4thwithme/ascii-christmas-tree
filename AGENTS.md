@@ -29,13 +29,12 @@ videos and PNG frames. Read this file before you change it.
 2. `Layout` sizes everything for a grid of `C` × `R` cells, with `asp` = cell width / cell height
    (0.5 in a terminal).
    - It places the title at the top.
-   - It fits the tree between the title and the bottom (`fit()`): `S` is the tree's scale in cells,
+   - It fits the tree between the title and the safe bottom (`fit()`): `S` is the tree's scale in cells,
      and `cx`, `cy` are where its pivot goes on the screen.
    - The tree has the same size with or without `--logo` and `--footer`. The logo and name go two rows under
-     the floor. In a video (`safe` given) the tree always leaves 10 rows under it for them (`reserve`).
+     the floor, so in a vertical video they are just inside the bottom band.
    - Only if they do not fit there (a small terminal) does the tree get smaller.
-   - A vertical video uses its full height: the title starts at 3.5% from the top, and the tree's base
-     and the name are in the bottom band, where the apps show their buttons. That is on purpose.
+   - `safe` keeps the title and the tree out of the top and bottom bands of a vertical video.
 3. `render(scene, layout, t)` returns three flat arrays of `R*C` cells:
    - `chars`: the character, as `ord(c) - 32`. 0 is an empty cell.
    - `color`: RGB 0..1.
@@ -118,7 +117,8 @@ python -c "import re, tree; sc = tree.Scene(); lay = tree.Layout(120, 45, 0.5, '
 Look for these problems:
 
 - Text cut off at the edges.
-- Text cut off at the top or bottom edge. The logo and name are meant to sit just under the tree.
+- The title or the tree in the top 10% or bottom 22% of a vertical video. The logo and name are meant to
+  sit just under the tree.
 - A different tree size with and without `--logo --footer`: compare the two `--still` frames.
 - A side of the tree that is too dark: raise `GAIN`, or move `LIGHT` to the front.
 - A group that disappears: check its `t0` and its ramp.

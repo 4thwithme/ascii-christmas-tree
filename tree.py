@@ -236,7 +236,7 @@ class Layout:
         """`safe`: shares of the rows at the top and bottom that the app covers (vertical video)."""
         self.C, self.R, self.asp = cols, rows, asp
         limit_top, limit_bottom = round(rows * safe[0]), rows - round(rows * safe[1])
-        self.title_mask, top = None, max(1, round(rows * 0.035))  # the title may sit in the top band
+        self.title_mask, top = None, max(1, limit_top, round(rows * 0.04))
         if title and rows >= 36:
             self.title_mask = title_mask(title, cols, max(4, rows // 12))
         self.title_top = top
@@ -249,14 +249,11 @@ class Layout:
 
         def fit(bottom):
             h = bottom - below
-            S = min(cols / 1.42, h / ((up + down) * asp))
+            S = min(cols / 1.5, h / ((up + down) * asp))
             return S, below + up * S * asp + (h - (up + down) * S * asp) / 2
 
         # The tree is as large as without a footer; the footer goes under it.
-        # In a video the tree reaches into the bottom band, and the name always gets its rows under
-        # it (7 for the pixel font, 3 around it), so the tree has the same size with or without one.
-        reserve = 10 if safe[1] > 0 else 0
-        self.S, self.cy = fit(rows - max(1, round(rows * 0.03)) - reserve - 1 if reserve else limit_bottom - 1)
+        self.S, self.cy = fit(limit_bottom - 1)
         self.cx = cols / 2
         brand = None
         if (footer or logo) and rows >= 36:
